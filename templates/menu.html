@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="padding:140px 6% 80px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3rem;flex-wrap:wrap;gap:1rem">
+        <div>
+            <h1 class="section-title" style="margin-bottom:0.5rem">🍽️ To'liq <span style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Menyu</span></h1>
+            <p style="color:var(--muted)">{{ foods|length }} ta taom mavjud</p>
+        </div>
+        <!-- Search inline -->
+        <form action="{{ url_for('menu') }}" method="GET" style="display:flex;gap:10px;align-items:center">
+            {% if active_cat %}<input type="hidden" name="cat" value="{{ active_cat }}">{% endif %}
+            <input type="text" name="q" value="{{ q }}" placeholder="Qidirish..." class="input-field" style="width:250px;padding:0.9rem 1.2rem">
+            <button type="submit" class="btn btn-primary btn-sm">Izla</button>
+        </form>
+    </div>
+
+    <!-- Category Filter -->
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:4rem">
+        <a href="{{ url_for('menu') }}" class="btn {% if not active_cat %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Barchasi</a>
+        {% for cat in categories %}
+        <a href="{{ url_for('menu', cat=cat.id) }}" class="btn {% if active_cat == cat.id %}btn-primary{% else %}btn-outline{% endif %} btn-sm">
+            {{ cat.icon }} {{ cat.name }}
+        </a>
+        {% endfor %}
+    </div>
+
+    <!-- Foods Grid -->
+    {% if foods %}
+    <div class="foods-grid">
+        {% for food in foods %}
+        <div class="food-card">
+            <div class="food-img">
+                {% if food.is_popular %}<span class="popular-tag">🔥 Ommabop</span>{% endif %}
+                <span class="food-emoji">{{ food.image_emoji }}</span>
+            </div>
+            <div class="food-body">
+                <div class="food-name">{{ food.name }}</div>
+                <div class="food-desc">{{ food.description }}</div>
+                <div class="food-meta">
+                    <span>⭐ {{ food.rating }}</span>
+                    <span>🕐 {{ food.prep_time }}</span>
+                    {% if food.category %}<span>{{ food.category.icon }} {{ food.category.name }}</span>{% endif %}
+                </div>
+                <div class="food-footer">
+                    <span class="food-price">{{ "{:,.0f}".format(food.price) }} so'm</span>
+                    <button class="add-btn" onclick="addToCart({{ food.id }}, this)">+</button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:6rem">
+        <div style="font-size:5rem;margin-bottom:1.5rem">😕</div>
+        <h2>Hech narsa topilmadi</h2>
+        <p style="color:var(--muted);margin-top:1rem">Boshqa kalit so'z bilan qidiring</p>
+        <a href="{{ url_for('menu') }}" class="btn btn-primary" style="margin-top:2rem">Barchasi ko'rish</a>
+    </div>
+    {% endif %}
+</div>
+
+<div id="toast" style="position:fixed;bottom:30px;right:30px;background:var(--bg2);border:1px solid var(--orange);border-radius:20px;padding:1rem 2rem;color:#fff;font-weight:700;z-index:9999;display:none;animation:bounceIn 0.5s">
+    ✅ Savatga qo'shildi!
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function addToCart(foodId, btn) {
+    fetch(`/cart/add/${foodId}`, {method:'POST'})
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                let badge = document.querySelector('.cart-badge');
+                if (badge) { badge.textContent = data.count; }
+                else {
+                    let b = document.createElement('span');
+                    b.className = 'cart-badge'; b.textContent = data.count;
+                    document.querySelector('.cart-btn').appendChild(b);
+                }
+                btn.style.transform = 'scale(1.5) rotate(90deg)';
+                setTimeout(() => btn.style.transform = '', 400);
+                let toast = document.getElementById('toast');
+                toast.style.display = 'block';
+                setTimeout(() => toast.style.display = 'none', 2500);
+            }
+        });
+}
+</script>
+{% endblock %}

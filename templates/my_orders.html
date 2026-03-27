@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="padding:140px 6% 80px">
+    <h1 class="section-title">📦 Mening <span style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Buyurtmalarim</span></h1>
+    <p style="color:var(--muted);margin-top:0.5rem;margin-bottom:4rem">{{ orders|length }} ta buyurtma</p>
+    
+    {% if orders %}
+    {% for order in orders %}
+    <div class="order-card">
+        <div class="order-header">
+            <div>
+                <div class="order-id">#{{ order.id }} Buyurtma</div>
+                <div style="color:var(--muted);font-size:0.9rem;margin-top:4px">{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+            </div>
+            <div style="text-align:right">
+                <span class="status-badge 
+                    {% if order.status == 'Kutilmoqda' %}status-pending
+                    {% elif order.status == 'Tayyorlanmoqda' %}status-cooking
+                    {% elif order.status == 'Yetkazilmoqda' %}status-delivery
+                    {% else %}status-done{% endif %}">
+                    {% if order.status == 'Kutilmoqda' %}⏳{% elif order.status == 'Tayyorlanmoqda' %}👨‍🍳{% elif order.status == 'Yetkazilmoqda' %}🚴{% else %}✅{% endif %}
+                    {{ order.status }}
+                </span>
+                <div style="color:var(--orange);font-size:1.2rem;font-weight:900;margin-top:8px">{{ "{:,.0f}".format(order.total_price) }} so'm</div>
+            </div>
+        </div>
+        <div class="order-foods">
+            {% for item in order.items %}
+            <span class="order-food-item">{{ item.food.image_emoji }} {{ item.food.name }} × {{ item.quantity }}</span>
+            {% endfor %}
+        </div>
+        {% if order.address %}
+        <div style="margin-top:1.2rem;color:var(--muted);font-size:0.9rem"><i class="fas fa-map-marker-alt" style="color:var(--orange)"></i> {{ order.address }}</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% else %}
+    <div style="text-align:center;padding:6rem">
+        <div style="font-size:5rem;margin-bottom:1.5rem;animation:float 3s infinite">📦</div>
+        <h2>Hali buyurtma yo'q</h2>
+        <p style="color:var(--muted);margin:1rem 0 2rem">Menyudan biror taom buyurtma qiling!</p>
+        <a href="{{ url_for('menu') }}" class="btn btn-primary">🍽️ Menyu ko'rish</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

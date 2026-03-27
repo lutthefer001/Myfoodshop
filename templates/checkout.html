@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="padding:140px 6% 80px;max-width:900px">
+    <a href="{{ url_for('cart_view') }}" style="color:var(--orange);text-decoration:none;display:flex;align-items:center;gap:8px;margin-bottom:2.5rem"><i class="fas fa-arrow-left"></i> Savatga qaytish</a>
+    <h1 class="section-title">📋 Buyurtmani <span style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Rasmiylashtirish</span></h1>
+    
+    <div style="display:grid;grid-template-columns:1fr 380px;gap:3rem;margin-top:3rem">
+        <form method="POST">
+            <div style="background:var(--bg2);border:1px solid var(--border);border-radius:30px;padding:2.5rem;margin-bottom:2rem">
+                <h3 style="margin-bottom:2rem;font-size:1.3rem">📦 Taomlar</h3>
+                {% for item in cart_items %}
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:1rem 0;border-bottom:1px solid var(--border)">
+                    <span>{{ item.food.image_emoji }} {{ item.food.name }} × {{ item.qty }}</span>
+                    <span style="color:var(--orange);font-weight:800">{{ "{:,.0f}".format(item.subtotal) }} so'm</span>
+                </div>
+                {% endfor %}
+                <div style="display:flex;justify-content:space-between;padding-top:1.5rem;font-size:1.2rem;font-weight:900">
+                    <span>Jami:</span>
+                    <span style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent">{{ "{:,.0f}".format(total) }} so'm</span>
+                </div>
+            </div>
+            
+            <div style="background:var(--bg2);border:1px solid var(--border);border-radius:30px;padding:2.5rem">
+                <h3 style="margin-bottom:2rem;font-size:1.3rem">🏠 Yetkazib berish ma'lumotlari</h3>
+                <div class="input-group">
+                    <label class="input-label">Manzil</label>
+                    <input type="text" name="address" class="input-field" placeholder="Ko'cha, uy raqami..." required value="{{ current_user.address or '' }}">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Izoh (ixtiyoriy)</label>
+                    <textarea name="note" class="input-field" rows="3" placeholder="Maxsus istaklaringiz (qo'shimcha sous, o'tkirroq va h.k.)"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:1.4rem;font-size:1.1rem">
+                    🚀 Buyurtma Berish
+                </button>
+            </div>
+        </form>
+        
+        <div style="position:sticky;top:120px">
+            <div style="background:linear-gradient(135deg,rgba(255,107,53,0.1),rgba(255,45,120,0.08));border:1px solid rgba(255,107,53,0.25);border-radius:30px;padding:2.5rem;text-align:center">
+                <div style="font-size:4rem;margin-bottom:1.5rem">🚴</div>
+                <h3 style="margin-bottom:1rem">Yetkazib berish</h3>
+                <div style="background:rgba(0,201,167,0.12);border:1px solid rgba(0,201,167,0.3);color:#00C9A7;padding:8px 16px;border-radius:10px;font-weight:800;margin-bottom:1.5rem;display:inline-block">BEPUL 🎉</div>
+                <p style="color:var(--muted);font-size:0.9rem">O'rtacha yetkazib berish vaqti: 30-60 daqiqa</p>
+                <div style="margin-top:2rem;padding-top:2rem;border-top:1px solid var(--border)">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted)"><span>Taomlar:</span><span style="color:#fff">{{ "{:,.0f}".format(total) }} so'm</span></div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted)"><span>Yetkazish:</span><span style="color:#00C9A7">Bepul</span></div>
+                    <div style="display:flex;justify-content:space-between;font-size:1.2rem;font-weight:900;padding-top:1rem;border-top:1px solid var(--border)"><span>Jami:</span><span style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent">{{ "{:,.0f}".format(total) }} so'm</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

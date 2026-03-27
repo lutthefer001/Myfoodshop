@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<div style="min-height:80vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:120px 5%">
+    <div><div style="font-size:10rem;animation:float 4s infinite">🚫</div>
+    <h1 style="font-size:5rem;font-weight:950;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:1rem 0">403</h1>
+    <h2 style="font-size:2rem;font-weight:900;margin-bottom:1rem">Kirish taqiqlangan!</h2>
+    <p style="color:var(--muted);margin-bottom:2.5rem">Sizda bu sahifaga kirish huquqi yo'q.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">🏠 Bosh sahifaga</a></div>
+</div>
+{% endblock %}

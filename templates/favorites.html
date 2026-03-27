@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="padding:140px 6% 80px">
+    <h1 style="font-size:2.5rem;font-weight:950;margin-bottom:0.5rem">❤️ Sevimli <span style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Taomlarim</span></h1>
+    <p style="color:var(--muted);margin-bottom:3rem">{{ foods|length }} ta taom</p>
+    {% if foods %}
+    <div class="foods-grid">
+        {% for food in foods %}
+        <div class="food-card">
+            <div class="food-img">
+                {% if food.is_popular %}<span class="popular-tag">🔥 Ommabop</span>{% endif %}
+                <span class="food-emoji">{{ food.image_emoji }}</span>
+            </div>
+            <div class="food-body">
+                <div class="food-name">{{ food.name }}</div>
+                <div class="food-desc">{{ (food.description or '')[:100] }}...</div>
+                <div class="food-meta">
+                    <span>⭐ {{ food.rating }}</span>
+                    <span>🕐 {{ food.prep_time }}</span>
+                </div>
+                <div class="food-footer">
+                    <span class="food-price">{{ "{:,.0f}".format(food.price) }} so'm</span>
+                    <div style="display:flex;gap:8px">
+                        <button class="add-btn" onclick="addToCart({{ food.id }}, this)" title="Savatga">+</button>
+                        <button onclick="toggleFav({{ food.id }}, this)" style="width:45px;height:45px;border-radius:15px;background:rgba(255,45,120,0.15);border:1px solid rgba(255,45,120,0.3);color:var(--red);cursor:pointer;font-size:1.2rem;transition:0.3s" title="Sevimlidan olib tashlash">❤️</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:6rem">
+        <div style="font-size:5rem;margin-bottom:1.5rem;animation:float 3s infinite">🤍</div>
+        <h2>Sevimlilar bo'sh</h2>
+        <p style="color:var(--muted);margin:1rem 0 2rem">Taomlarni ko'rib, sevimlilar ga qo'shing!</p>
+        <a href="{{ url_for('menu') }}" class="btn btn-primary">🍽️ Menyu ko'rish</a>
+    </div>
+    {% endif %}
+</div>
+<div id="toast" style="position:fixed;bottom:30px;right:30px;background:var(--bg2);border:1px solid var(--orange);border-radius:20px;padding:1rem 2rem;color:#fff;font-weight:700;z-index:9999;display:none">✅ Savatga qo'shildi!</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function addToCart(id,btn){fetch(`/cart/add/${id}`,{method:'POST'}).then(r=>r.json()).then(d=>{if(d.success){let b=document.querySelector('.cart-badge');if(b)b.textContent=d.count;else{let nb=document.createElement('span');nb.className='cart-badge';nb.textContent=d.count;document.querySelector('.cart-btn').appendChild(nb);}let t=document.getElementById('toast');t.style.display='block';setTimeout(()=>t.style.display='none',2500);}});}
+function toggleFav(id,btn){fetch(`/favorite/toggle/${id}`,{method:'POST'}).then(r=>r.json()).then(d=>{btn.closest('.food-card').style.opacity='0';setTimeout(()=>btn.closest('.food-card').remove(),400);});}
+</script>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="padding:140px 6% 80px">
+    <div style="margin-bottom:3rem">
+        <a href="{{ url_for('my_orders') }}" style="color:var(--orange);text-decoration:none">← Buyurtmalarim</a>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-top:1.5rem;flex-wrap:wrap;gap:1rem">
+            <div>
+                <h1 style="font-size:2.5rem;font-weight:950">Buyurtma <span style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent">#{{ order.order_code }}</span></h1>
+                <p style="color:var(--muted);margin-top:5px">{{ order.created_at.strftime('%d %B %Y, %H:%M') }}</p>
+            </div>
+            <span class="status-badge {{ order.status_class() }}" style="font-size:1rem;padding:10px 20px">
+                {{ order.status_icon() }} {{ order.status }}
+            </span>
+        </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 380px;gap:3rem;align-items:start">
+        <div>
+            <!-- Items -->
+            <div style="background:var(--bg2);border:1px solid var(--border);border-radius:30px;padding:2.5rem;margin-bottom:2rem">
+                <h3 style="font-size:1.3rem;font-weight:900;margin-bottom:2rem">🛒 Buyurtma tarkibi</h3>
+                {% for item in items %}
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:1.2rem 0;border-bottom:1px solid var(--border)">
+                    <div style="display:flex;align-items:center;gap:15px">
+                        <span style="font-size:2.5rem">{{ item.food.image_emoji }}</span>
+                        <div>
+                            <div style="font-weight:800">{{ item.food.name }}</div>
+                            <div style="color:var(--muted);font-size:0.85rem">{{ "{:,.0f}".format(item.unit_price) }} so'm × {{ item.quantity }}</div>
+                        </div>
+                    </div>
+                    <div style="font-weight:900;color:var(--orange)">{{ "{:,.0f}".format(item.subtotal) }} so'm</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Delivery address -->
+            {% if order.address %}
+            <div style="background:var(--bg2);border:1px solid var(--border);border-radius:30px;padding:2rem">
+                <h3 style="font-size:1.1rem;font-weight:900;margin-bottom:1rem">🏠 Yetkazib berish manzili</h3>
+                <p>{{ order.address }}</p>
+                {% if order.note %}
+                <p style="color:var(--muted);margin-top:1rem;font-size:0.9rem">💬 Izoh: {{ order.note }}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Summary -->
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:30px;padding:2.5rem;position:sticky;top:120px">
+            <h3 style="font-size:1.3rem;font-weight:900;margin-bottom:2rem">📋 To'lov xulasasi</h3>
+            <div style="display:flex;justify-content:space-between;margin-bottom:1rem;color:var(--muted)">
+                <span>Taomlar:</span><span style="color:#fff">{{ "{:,.0f}".format(order.total_price) }} so'm</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:1rem;color:var(--muted)">
+                <span>Yetkazib berish:</span>
+                <span style="color: {% if order.delivery_fee == 0 %}var(--green){% else %}#fff{% endif %}">
+                    {% if order.delivery_fee == 0 %}Bepul 🎉{% else %}{{ "{:,.0f}".format(order.delivery_fee) }} so'm{% endif %}
+                </span>
+            </div>
+            {% if order.discount > 0 %}
+            <div style="display:flex;justify-content:space-between;margin-bottom:1rem;color:var(--green)">
+                <span>Chegirma:</span><span>-{{ "{:,.0f}".format(order.discount) }} so'm</span>
+            </div>
+            {% endif %}
+            <div style="display:flex;justify-content:space-between;font-size:1.3rem;font-weight:950;padding-top:1.5rem;border-top:1px solid var(--border)">
+                <span>JAMI:</span>
+                <span style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent">
+                    {{ "{:,.0f}".format(order.final_price) }} so'm
+                </span>
+            </div>
+            <div style="margin-top:1.5rem;padding:1rem;background:rgba(255,255,255,0.04);border-radius:15px">
+                <div style="display:flex;justify-content:space-between;font-size:0.9rem;color:var(--muted)">
+                    <span>To'lov usuli:</span><span style="color:#fff">{{ order.payment }}</span>
+                </div>
+                {% if order.coupon_code %}
+                <div style="display:flex;justify-content:space-between;font-size:0.9rem;color:var(--muted);margin-top:8px">
+                    <span>Kupon:</span><span style="color:var(--orange);font-family:monospace">{{ order.coupon_code }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if order.status in ['Kutilmoqda', 'Tasdiqlandi'] and order.customer.id == current_user.id %}
+            <form action="{{ url_for('cancel_order', order_id=order.id) }}" method="POST" style="margin-top:1.5rem" onsubmit="return confirm('Rostdan ham bekor qilasizmi?')">
+                <button type="submit" class="btn btn-danger" style="width:100%;justify-content:center">❌ Bekor qilish</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

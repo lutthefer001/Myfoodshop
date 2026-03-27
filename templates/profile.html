@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="padding:140px 6% 80px">
+    <!-- Header -->
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:3rem;margin-bottom:4rem;align-items:start">
+        <!-- Left: Avatar Card -->
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:35px;padding:3rem;text-align:center">
+            <div style="font-size:6rem;background:var(--gradient);width:120px;height:120px;border-radius:35px;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem">
+                <span style="-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:3.5rem;font-weight:950">{{ current_user.full_name[0] }}</span>
+            </div>
+            <h2 style="font-size:1.8rem;font-weight:900">{{ current_user.full_name }}</h2>
+            <p style="color:var(--muted)">@{{ current_user.username }}</p>
+            {% if current_user.phone %}<p style="color:var(--muted);margin-top:5px;font-size:0.9rem">📞 {{ current_user.phone }}</p>{% endif %}
+            
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:2rem">
+                <div style="background:rgba(255,255,255,0.04);border-radius:15px;padding:1rem;text-align:center">
+                    <div style="font-size:1.8rem;font-weight:950;color:var(--orange)">{{ stats.orders }}</div>
+                    <div style="font-size:0.8rem;color:var(--muted)">Buyurtma</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.04);border-radius:15px;padding:1rem;text-align:center">
+                    <div style="font-size:1.8rem;font-weight:950;color:var(--green)">{{ stats.favs }}</div>
+                    <div style="font-size:0.8rem;color:var(--muted)">Sevimli</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.04);border-radius:15px;padding:1rem;text-align:center">
+                    <div style="font-size:1.8rem;font-weight:950;color:var(--red)">{{ stats.reviews }}</div>
+                    <div style="font-size:0.8rem;color:var(--muted)">Sharh</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.04);border-radius:15px;padding:1rem;text-align:center">
+                    <div style="font-size:1.8rem;font-weight:950;color:#9C27B0">{{ current_user.bonus_points or 0 }}</div>
+                    <div style="font-size:0.8rem;color:var(--muted)">Bonus 🎯</div>
+                </div>
+            </div>
+
+            <div style="margin-top:2rem;display:flex;flex-direction:column;gap:10px">
+                <a href="{{ url_for('favorites') }}" class="btn btn-outline btn-sm" style="justify-content:center">❤️ Sevimlilar</a>
+                <a href="{{ url_for('notifications') }}" class="btn btn-outline btn-sm" style="justify-content:center">🔔 Bildirishnomalar {% if unread_notifs > 0 %}<span class="cart-badge" style="position:static;background:var(--red)">{{ unread_notifs }}</span>{% endif %}</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm" style="justify-content:center">🚪 Chiqish</a>
+            </div>
+        </div>
+
+        <!-- Right: Edit Profile -->
+        <div>
+            <h2 style="font-size:1.8rem;font-weight:900;margin-bottom:2rem">✏️ Profilni Tahrirlash</h2>
+            <div style="background:var(--bg2);border:1px solid var(--border);border-radius:30px;padding:2.5rem">
+                <form method="POST">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem">
+                        <div><label class="input-label">Ism-familiya</label>
+                             <input type="text" name="full_name" class="input-field" value="{{ current_user.full_name }}"></div>
+                        <div><label class="input-label">Telefon</label>
+                             <input type="text" name="phone" class="input-field" value="{{ current_user.phone or '' }}" placeholder="+998 90 000 00 00"></div>
+                    </div>
+                    <div style="margin-bottom:1.5rem">
+                        <label class="input-label">Asosiy manzil</label>
+                        <input type="text" name="address" class="input-field" value="{{ current_user.address or '' }}" placeholder="Ko'cha, uy raqami...">
+                    </div>
+                    <div style="margin-bottom:1.5rem">
+                        <label class="input-label">Bio</label>
+                        <textarea name="bio" class="input-field" rows="2" placeholder="O'zingiz haqingizda...">{{ current_user.bio or '' }}</textarea>
+                    </div>
+                    <hr style="border-color:var(--border);margin:1.5rem 0">
+                    <div style="margin-bottom:1.5rem">
+                        <label class="input-label">Yangi parol (o'zgartirmoqchi bo'lsangiz)</label>
+                        <input type="password" name="new_password" class="input-field" placeholder="Yangi parol (min 6 belgi)">
+                    </div>
+                    <button type="submit" class="btn btn-primary">💾 Saqlash</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <h2 style="font-size:1.8rem;font-weight:900;margin-bottom:2rem">📦 So'nggi Buyurtmalar</h2>
+    {% if recent_orders %}
+    {% for order in recent_orders %}
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:1.8rem;margin-bottom:1.2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+        <div>
+            <a href="{{ url_for('order_detail', order_id=order.id) }}" style="color:var(--orange);font-weight:800;text-decoration:none">#{{ order.order_code }}</a>
+            <div style="color:var(--muted);font-size:0.85rem;margin-top:3px">{{ order.created_at.strftime('%d.%m.%Y %H:%M') }}</div>
+        </div>
+        <span class="status-badge {{ order.status_class() }}">{{ order.status_icon() }} {{ order.status }}</span>
+        <div style="font-weight:800;color:var(--green)">{{ "{:,.0f}".format(order.final_price) }} so'm</div>
+    </div>
+    {% endfor %}
+    <a href="{{ url_for('my_orders') }}" style="color:var(--orange);text-decoration:none;font-weight:700">Barcha buyurtmalarni ko'rish →</a>
+    {% else %}
+    <div style="text-align:center;padding:3rem;background:var(--bg2);border:1px solid var(--border);border-radius:25px">
+        <p style="color:var(--muted)">Hali buyurtma yo'q</p>
+        <a href="{{ url_for('menu') }}" class="btn btn-primary" style="margin-top:1.5rem">🍽️ Buyurtma berish</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="auth-page">
+    <div class="auth-box">
+        <div class="auth-icon">🎉</div>
+        <h1 class="auth-title">Ro'yxatdan <span style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent">O'tish</span></h1>
+        <p class="auth-sub">Bepul hisob yarating va mazali taomlar buyurtma qiling!</p>
+        <form method="POST">
+            <div class="input-group">
+                <label class="input-label">👤 Ism va Familiya</label>
+                <input type="text" name="full_name" class="input-field" placeholder="Ism Familiya" required autofocus>
+            </div>
+            <div class="input-group">
+                <label class="input-label">📱 Telefon</label>
+                <input type="text" name="phone" class="input-field" placeholder="+998 90 000 00 00">
+            </div>
+            <div class="input-group">
+                <label class="input-label">🧑 Login</label>
+                <input type="text" name="username" class="input-field" placeholder="mening_loginim" required>
+            </div>
+            <div class="input-group">
+                <label class="input-label">🔑 Parol</label>
+                <input type="password" name="password" class="input-field" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:1.4rem;margin-top:0.5rem">
+                ✅ Hisob Yaratish
+            </button>
+        </form>
+        <p style="text-align:center;margin-top:2rem;color:var(--muted)">
+            Hisobingiz bormi? <a href="{{ url_for('login') }}" style="color:var(--orange);font-weight:800;text-decoration:none">Kirish →</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

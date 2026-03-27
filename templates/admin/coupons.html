@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-page" style="max-width:1100px">
+    <div class="admin-header">
+        <div>
+            <a href="{{ url_for('admin_dashboard') }}" style="color:var(--orange);text-decoration:none;font-size:0.9rem">← Dashboard</a>
+            <h1 class="admin-title" style="margin-top:0.5rem">🎟️ Kuponlar <span>Boshqaruvi</span></h1>
+        </div>
+    </div>
+    <!-- Add Coupon -->
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:30px;padding:2.5rem;margin-bottom:3rem">
+        <h3 style="margin-bottom:2rem;font-size:1.3rem;font-weight:900">➕ Yangi Kupon</h3>
+        <form action="{{ url_for('admin_add_coupon') }}" method="POST">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.5rem;margin-bottom:1.5rem">
+                <div><label class="input-label">Kupon kodi *</label>
+                     <input type="text" name="code" class="input-field" placeholder="YANGI10" required style="text-transform:uppercase"></div>
+                <div><label class="input-label">Chegirma turi</label>
+                     <select name="discount_type" class="input-field">
+                         <option value="percent">Foiz (%)</option>
+                         <option value="fixed">Miqdor (so'm)</option>
+                     </select></div>
+                <div><label class="input-label">Chegirma qiymati *</label>
+                     <input type="number" name="discount_value" class="input-field" placeholder="10" required step="0.01"></div>
+                <div><label class="input-label">Min. buyurtma (so'm)</label>
+                     <input type="number" name="min_order" class="input-field" placeholder="50000" step="1000"></div>
+                <div><label class="input-label">Max foydalanish</label>
+                     <input type="number" name="max_uses" class="input-field" placeholder="100" value="100"></div>
+            </div>
+            <button type="submit" class="btn btn-primary">➕ Kupon Yaratish</button>
+        </form>
+    </div>
+    <!-- Coupons Table -->
+    <div class="table-card">
+        <table>
+            <thead><tr><th>Kod</th><th>Turi</th><th>Chegirma</th><th>Min. buyurtma</th><th>Foydalanilgan</th><th>Holat</th><th>Amal</th></tr></thead>
+            <tbody>
+                {% for c in coupons %}
+                <tr>
+                    <td style="font-family:monospace;font-weight:800;font-size:1rem;color:var(--orange)">{{ c.code }}</td>
+                    <td>{{ '📊 Foiz' if c.discount_type=='percent' else '💰 Miqdor' }}</td>
+                    <td style="font-weight:800;color:var(--green)">
+                        {% if c.discount_type == 'percent' %}{{ c.discount_value | int }}%
+                        {% else %}{{ "{:,.0f}".format(c.discount_value) }} so'm{% endif %}
+                    </td>
+                    <td style="color:var(--muted)">{{ "{:,.0f}".format(c.min_order) }} so'm</td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:8px">
+                            <div style="background:rgba(255,255,255,0.06);border-radius:100px;height:8px;flex:1;">
+                                <div style="background:var(--gradient);height:100%;border-radius:100px;width:{{ [(c.used_count / c.max_uses * 100) | int, 100] | min }}%"></div>
+                            </div>
+                            <span style="color:var(--muted);font-size:0.85rem">{{ c.used_count }}/{{ c.max_uses }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        {% if c.is_active %}
+                            <span class="status-badge status-done">✅ Faol</span>
+                        {% else %}
+                            <span class="status-badge status-cancelled">❌ Faol emas</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form action="{{ url_for('admin_toggle_coupon', cid=c.id) }}" method="POST">
+                            <button type="submit" class="btn {% if c.is_active %}btn-danger{% else %}btn-primary{% endif %} btn-sm" style="padding:5px 12px;white-space:nowrap">
+                                {% if c.is_active %}O'chirish{% else %}Faollashtirish{% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" style="text-align:center;padding:3rem;color:var(--muted)">Kuponlar yo'q</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

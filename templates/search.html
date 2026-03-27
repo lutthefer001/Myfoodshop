@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="min-height:80vh;display:flex;align-items:center;justify-content:center;padding:120px 5%">
+    <div style="text-align:center">
+        <div style="font-size:10rem;animation:float 3s infinite ease-in-out">🔍</div>
+        <h1 style="font-size:3rem;font-weight:950;margin:1rem 0 0.5rem">Qidiruv natijalari</h1>
+        {% if q %}<p style="color:var(--muted);margin-bottom:3rem">«{{ q }}» uchun {{ foods|length }} ta natija</p>{% endif %}
+        <form action="{{ url_for('search') }}" method="GET" style="display:flex;gap:10px;justify-content:center;margin-bottom:3rem">
+            <input type="text" name="q" value="{{ q }}" class="input-field" placeholder="Taom nomi..." style="max-width:400px;padding:1rem 1.5rem">
+            <button type="submit" class="btn btn-primary">🔍 Izla</button>
+        </form>
+        {% if foods %}
+        <div class="foods-grid" style="text-align:left;margin-top:2rem">
+            {% for food in foods %}
+            <div class="food-card">
+                <div class="food-img"><span class="food-emoji">{{ food.image_emoji }}</span></div>
+                <div class="food-body">
+                    <div class="food-name">{{ food.name }}</div>
+                    <div class="food-desc">{{ (food.description or '')[:100] }}</div>
+                    <div class="food-meta"><span>⭐ {{ food.rating }}</span><span>🕐 {{ food.prep_time }}</span></div>
+                    <div class="food-footer">
+                        <span class="food-price">{{ "{:,.0f}".format(food.price) }} so'm</span>
+                        <a href="{{ url_for('food_detail', food_id=food.id) }}" class="btn btn-primary btn-sm" style="padding:0.7rem 1.3rem">Batafsil</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% elif q %}
+        <div style="color:var(--muted)">😕 Hech narsa topilmadi. Boshqa so'z kiriting.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

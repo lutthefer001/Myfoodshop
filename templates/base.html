@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ site_name }} - Premium Food Delivery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='img/hello.jpg') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="bg-meshes"></div>
+    <div class="grid-bg"></div>
+
+    <nav class="navbar" id="navbar">
+        <a href="{{ url_for('index') }}" class="logo">
+            <div class="logo-icon">
+                <img src="{{ url_for('static', filename='img/hello.jpg') }}" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">
+            </div>
+            <span class="logo-text">TASTY <span>BITES</span></span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('index') }}" class="nav-link">Asosiy</a></li>
+            <li><a href="{{ url_for('menu') }}" class="nav-link">Menyu</a></li>
+            {% if current_user.is_authenticated %}
+                {% if current_user.role == 'admin' %}
+                    <li><a href="{{ url_for('admin_dashboard') }}" class="nav-link" style="color:var(--orange)"><i class="fas fa-chart-line"></i> Admin</a></li>
+                {% else %}
+                    <li><a href="{{ url_for('my_orders') }}" class="nav-link">Buyurtmalarim</a></li>
+                    <li><a href="{{ url_for('profile') }}" class="nav-link">Profil</a></li>
+                {% endif %}
+                <li><a href="{{ url_for('logout') }}" class="nav-link">Chiqish</a></li>
+            {% else %}
+                <li><a href="{{ url_for('login') }}" class="nav-link">Kirish</a></li>
+                <li><a href="{{ url_for('register') }}" class="btn btn-primary btn-sm" style="padding:0.6rem 1.2rem;border-radius:12px">Ro'yxatdan o'tish</a></li>
+            {% endif %}
+        </ul>
+        <a href="{{ url_for('cart_view') }}" class="cart-btn" id="cart-btn">
+            🛒 Savat
+            {% if cart_count > 0 %}
+            <span class="cart-badge">{{ cart_count }}</span>
+            {% endif %}
+        </a>
+    </nav>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div id="flash-container">
+        {% for msg in messages %}
+        <div class="flash-msg">{{ msg }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="{{ url_for('index') }}" class="logo">
+                    <div class="logo-icon">
+                        <img src="{{ url_for('static', filename='img/hello.jpg') }}" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">
+                    </div>
+                    <span class="logo-text">TASTY <span>BITES</span></span>
+                </a>
+                <p>O'zbekistondagi eng premium taom yetkazib berish xizmati. Sifat, Tezlik va Mazali taomlar faqat bizda!</p>
+                <div class="footer-socials">
+                    <a href="#"><i class="fab fa-telegram"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h5>Bo'limlar</h5>
+                <a href="{{ url_for('index') }}">Asosiy sahifa</a>
+                <a href="{{ url_for('menu') }}">To'liq menyu</a>
+                <a href="{{ url_for('cart_view') }}">Savat</a>
+                <a href="{{ url_for('search') }}">Qidirish</a>
+            </div>
+            <div class="footer-links">
+                <h5>Foydali</h5>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('my_orders') }}">Mening buyurtmalarim</a>
+                <a href="{{ url_for('profile') }}">Profil sozlamalari</a>
+                <a href="{{ url_for('favorites') }}">Sevimli taomlar</a>
+                {% else %}
+                <a href="{{ url_for('login') }}">Tizimga kirish</a>
+                <a href="{{ url_for('register') }}">Ro'yxatdan o'tish</a>
+                {% endif %}
+            </div>
+            <div class="footer-links">
+                <h5>Aloqa</h5>
+                <p><i class="fas fa-map-marker-alt"></i> Toshkent, Mirobod t.</p>
+                <p><i class="fas fa-phone"></i> +998 90 123 45 67</p>
+                <p><i class="fas fa-envelope"></i> info@tastybites.uz</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© {{ current_year }} Tasty Bites. Barcha huquqlar himoyalangan.</p>
+            <p>Dasturlash: <span style="color:#fff;font-weight:700">Antigravity AI</span></p>
+        </div>
+    </footer>
+
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+
+        // Flash auto-hide
+        setTimeout(() => {
+            document.querySelectorAll('.flash-msg').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateX(50px)';
+                setTimeout(() => el.remove(), 600);
+            });
+        }, 4000);
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

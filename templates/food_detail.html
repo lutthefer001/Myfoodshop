@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="padding:140px 6% 80px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3rem;flex-wrap:wrap;gap:1.5rem">
+        <div>
+            <span style="font-size:5rem;display:block">{{ food.image_emoji }}</span>
+            <h1 style="font-size:2.8rem;font-weight:950;margin-top:1rem">{{ food.name }}</h1>
+            {% if food.category %}<a href="{{ url_for('menu', cat=food.category_id) }}" style="color:var(--orange);text-decoration:none;font-weight:700;font-size:0.9rem">{{ food.category.icon }} {{ food.category.name }}</a>{% endif %}
+        </div>
+        <div style="text-align:right">
+            <div style="font-size:3rem;font-weight:950;background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent">{{ "{:,.0f}".format(food.price) }} so'm</div>
+            {% if food.old_price %}<div style="text-decoration:line-through;color:var(--muted)">{{ "{:,.0f}".format(food.old_price) }} so'm</div>
+            <div style="background:var(--gradient);color:#000;padding:4px 14px;border-radius:8px;font-weight:900;font-size:0.85rem;display:inline-block;margin-top:5px">-{{ food.discount_percent() }}%</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 380px;gap:3rem;align-items:start">
+        <div>
+            <!-- Info Tags -->
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:2rem">
+                <span class="tag">⭐ {{ food.avg_rating() }} ({{ food.review_count }} sharh)</span>
+                <span class="tag">🕐 {{ food.prep_time }}</span>
+                {% if food.calories %}<span class="tag">🔥 {{ food.calories }} kcal</span>{% endif %}
+                {% if food.weight_grams %}<span class="tag">⚖️ {{ food.weight_grams }}g</span>{% endif %}
+                {% if food.is_vegetarian %}<span class="tag" style="color:#4CAF50">🥦 Vegetarian</span>{% endif %}
+                {% if food.is_spicy %}<span class="tag" style="color:var(--red)">🌶️ O'tkir</span>{% endif %}
+                {% if food.is_popular %}<span class="tag" style="color:var(--orange)">🔥 Ommabop</span>{% endif %}
+                {% if food.is_new %}<span class="tag" style="color:var(--green)">✨ Yangi</span>{% endif %}
+            </div>
+
+            <!-- Description -->
+            {% if food.description %}
+            <div style="background:var(--bg2);border:1px solid var(--border);border-radius:25px;padding:2rem;margin-bottom:2rem">
+                <h3 style="font-size:1.2rem;font-weight:800;margin-bottom:1rem">📄 Tavsif</h3>
+                <p style="color:var(--muted);line-height:1.8">{{ food.description }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Reviews -->
+            <div style="background:var(--bg2);border:1px solid var(--border);border-radius:25px;padding:2rem">
+                <h3 style="font-size:1.2rem;font-weight:800;margin-bottom:1.5rem">💬 Sharhlar ({{ reviews|length }})</h3>
+
+                {% if current_user.is_authenticated %}
+                <form action="{{ url_for('add_review', food_id=food.id) }}" method="POST" style="background:rgba(255,255,255,0.03);border-radius:20px;padding:1.5rem;margin-bottom:2rem">
+                    <h4 style="margin-bottom:1rem;font-weight:800">✍️ Sharh yozing</h4>
+                    <div style="display:flex;gap:10px;margin-bottom:1rem">
+                        {% for i in range(1,6) %}
+                        <label style="cursor:pointer;font-size:1.8rem">
+                            <input type="radio" name="rating" value="{{ i }}" style="display:none" {% if i==5 %}checked{% endif %}>
+                            <span class="star-label" data-val="{{ i }}">⭐</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <textarea name="comment" class="input-field" rows="3" placeholder="Fikr-mulohazalaringiz..." style="margin-bottom:1rem"></textarea>
+                    <button type="submit" class="btn btn-primary btn-sm">📤 Yuborish</button>
+                </form>
+                {% endif %}
+
+                {% for r in reviews %}
+                <div style="padding:1.5rem 0;border-bottom:1px solid var(--border)">
+                    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+                        <div style="width:36px;height:36px;background:var(--gradient);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#000">{{ r.author.full_name[0] }}</div>
+                        <div>
+                            <div style="font-weight:700;font-size:0.9rem">{{ r.author.full_name }}</div>
+                            <div style="color:var(--muted);font-size:0.8rem">{{ r.created_at.strftime('%d.%m.%Y') }}</div>
+                        </div>
+                        <div style="margin-left:auto;color:gold">{{ r.stars() }}</div>
+                    </div>
+                    {% if r.comment %}
+                    <p style="color:var(--muted);font-size:0.9rem;line-height:1.6">{{ r.comment }}</p>
+                    {% endif %}
+                </div>
+                {% else %}
+                <p style="color:var(--muted);text-align:center;padding:2rem">Hali sharh yo'q. Birinchi bo'ling!</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div style="position:sticky;top:120px">
+            <div style="background:var(--bg2);border:1px solid var(--border);border-radius:30px;padding:2.5rem">
+                <div style="font-size:6rem;text-align:center;margin-bottom:1rem;filter:drop-shadow(0 20px 40px rgba(255,107,53,0.4))">{{ food.image_emoji }}</div>
+                <div style="font-size:2rem;font-weight:950;color:var(--orange);text-align:center;margin-bottom:0.5rem">{{ "{:,.0f}".format(food.price) }} so'm</div>
+                {% if food.is_available %}
+                <button onclick="addToCart({{ food.id }}, this)" class="btn btn-primary" style="width:100%;justify-content:center;padding:1.3rem;margin-top:1rem">
+                    🛒 Savatga qo'shish
+                </button>
+                {% else %}
+                <div style="text-align:center;color:var(--muted);padding:1.5rem;background:rgba(255,255,255,0.03);border-radius:15px;margin-top:1rem">😔 Hozircha mavjud emas</div>
+                {% endif %}
+
+                {% if current_user.is_authenticated %}
+                <button onclick="toggleFav({{ food.id }}, this)" class="btn btn-outline" style="width:100%;justify-content:center;margin-top:1rem"
+                        id="fav-btn" data-fav="{{ 'true' if is_fav else 'false' }}">
+                    {% if is_fav %}❤️ Sevimlilarda{% else %}🤍 Sevimlilarga{% endif %}
+                </button>
+                {% endif %}
+            </div>
+
+            <!-- Related -->
+            {% if related %}
+            <div style="margin-top:2rem">
+                <h4 style="font-weight:900;margin-bottom:1rem">🍽️ O'xshash Taomlar</h4>
+                {% for r in related %}
+                <a href="{{ url_for('food_detail', food_id=r.id) }}" style="text-decoration:none;display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:1.2rem;margin-bottom:10px;transition:0.3s" onmouseover="this.style.borderColor='var(--orange)'" onmouseout="this.style.borderColor='var(--border)'">
+                    <span style="font-size:2rem">{{ r.image_emoji }}</span>
+                    <div>
+                        <div style="font-weight:700;color:#fff;font-size:0.9rem">{{ r.name }}</div>
+                        <div style="color:var(--orange);font-weight:800;font-size:0.85rem">{{ "{:,.0f}".format(r.price) }} so'm</div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:30px;right:30px;background:var(--bg2);border:1px solid var(--orange);border-radius:20px;padding:1rem 2rem;color:#fff;font-weight:700;z-index:9999;display:none;transition:all 0.4s">🛒 Savatga qo'shildi!</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function addToCart(foodId, btn) {
+    fetch(`/cart/add/${foodId}`, {method:'POST'})
+        .then(r=>r.json())
+        .then(data=>{
+            if(data.success){
+                let badge=document.querySelector('.cart-badge');
+                if(badge){badge.textContent=data.count;}
+                else{let b=document.createElement('span');b.className='cart-badge';b.textContent=data.count;document.querySelector('.cart-btn').appendChild(b);}
+                let t=document.getElementById('toast');t.style.display='block';
+                setTimeout(()=>t.style.display='none',2500);
+            }
+        });
+}
+
+function toggleFav(foodId, btn) {
+    fetch(`/favorite/toggle/${foodId}`, {method:'POST'})
+        .then(r=>r.json())
+        .then(data=>{
+            btn.innerHTML = data.is_fav ? '❤️ Sevimlilarda' : '🤍 Sevimlilarga';
+        });
+}
+</script>
+{% endblock %}

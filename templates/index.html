@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-tag">🔥 Mazali Taomlar Yetkazib Berish</div>
+        <h1><span class="gradient-text">TASTY BITES</span> bilan<br>Hayot Shirinroq!</h1>
+        <p>Sizga eng yaxshi restoranlardan eng sara taomlarni 30-45 daqiqa ichida yetkazib beramiz. Yangi, issiq va sifatli!</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('menu') }}" class="btn btn-primary"><i class="fas fa-utensils"></i> Menyu orqali buyurtma berish</a>
+            {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('register') }}" class="btn btn-outline" style="border-radius:18px">Ro'yxatdan o'tish</a>
+            {% elif current_user.role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline" style="border-radius:18px"><i class="fas fa-list"></i> Admin Panel</a>
+            {% endif %}
+        </div>
+        <div class="hero-stats">
+            <div class="hstat"><span class="num">1500+</span><span class="label">Mijozlar</span></div>
+            <div class="hstat"><span class="num">50+</span><span class="label">Hamkorlar</span></div>
+            <div class="hstat"><span class="num">24/7</span><span class="label">Xizmat</span></div>
+        </div>
+    </div>
+
+    <!-- 3D FLOATING ELEMENTS -->
+    <div class="hero-3d-foods">
+        <div class="food-3d-ring"></div>
+        <div class="food-3d-ring-2"></div>
+        <span class="floating-food ff1">🍔</span>
+        <span class="floating-food ff2">🍕</span>
+        <span class="floating-food ff3">🍣</span>
+        <span class="floating-food ff4">🥗</span>
+        <span class="floating-food ff5">🍱</span>
+        <span class="floating-food ff6">🌯</span>
+        <span class="floating-food ff7">🍟</span>
+    </div>
+</section>
+
+<!-- BANNERS -->
+{% if banners %}
+<div class="banners-section">
+    <div class="banners-grid">
+        {% for b in banners %}
+        <div class="banner-card" style="background:{{ b.bg_color }}">
+            <div class="banner-emoji">{{ b.emoji }}</div>
+            <div class="banner-text">
+                <h3>{{ b.title }}</h3>
+                <p>{{ b.subtitle }}</p>
+                {% if b.link %}<a href="{{ b.link }}" class="btn btn-sm" style="margin-top:10px;background:#fff;color:#000">Batafsil</a>{% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- CATEGORIES -->
+<section class="section">
+    <h2 class="section-title">Taom <span style="background:var(--gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">Kategoriyalari</span></h2>
+    <p class="section-sub">O'zingizga yoqqan turdagi taomni tanlang</p>
+    <div class="cats-grid">
+        {% for cat in categories %}
+        <a href="{{ url_for('menu', cat=cat.id) }}" class="cat-card">
+            <span class="cat-emoji" style="filter:drop-shadow(0 10px 15px {{ cat.color }}66)">{{ cat.icon }}</span>
+            <span class="cat-name">{{ cat.name }}</span>
+            <div style="font-size:0.75rem;color:var(--muted);margin-top:4px">{{ cat.food_count() }} ta taom</div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- POPULAR -->
+<section class="section" style="padding-top:0">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:3rem">
+        <div>
+            <h2 class="section-title">Ommabop <span style="background:var(--gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">Taomlar</span></h2>
+            <p class="section-sub" style="margin-bottom:0">Hamma sevib iste'mol qiladigan eng mazali taomlar ro'yxati</p>
+        </div>
+        <a href="{{ url_for('menu') }}" class="btn btn-outline btn-sm">Barchasi <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="foods-grid">
+        {% for food in popular %}
+        <div class="food-card">
+            <div class="food-img" onclick="location.href='{{ url_for('food_detail', food_id=food.id) }}'">
+                <div class="food-badges">
+                    <span class="popular-tag">🔥 Ommabop</span>
+                    {% if food.is_new %}<span class="new-tag">✨ Yangi</span>{% endif %}
+                </div>
+                <span class="food-emoji">{{ food.image_emoji }}</span>
+            </div>
+            <div class="food-body">
+                <div class="food-name">{{ food.name }}</div>
+                <p class="food-desc">{{ (food.description or '')[:80] }}...</p>
+                <div class="food-meta">
+                    <span>⭐ {{ food.rating }}</span>
+                    <span>🕐 {{ food.prep_time }}</span>
+                    {% if food.calories %}<span>🔥 {{ food.calories }} kkal</span>{% endif %}
+                </div>
+                <div class="food-footer">
+                    <span class="food-price">{{ "{:,.0f}".format(food.price) }} so'm</span>
+                    <button class="add-btn" onclick="addToCart({{ food.id }}, this)">+</button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" style="background:rgba(255,255,255,0.02);border-radius:100px;margin-bottom:100px;padding:100px 6%">
+    <h2 class="section-title" style="text-align:center">Bu qanday <span style="background:var(--gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">Ishlaydi?</span></h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4rem;margin-top:5rem;text-align:center">
+        <div>
+            <div style="font-size:4.5rem;margin-bottom:1.5rem">📱</div>
+            <h3 style="font-size:1.4rem;font-weight:900;margin-bottom:1rem">Taomni tanlang</h3>
+            <p style="color:var(--muted)">Menyu orqali o'zingizga yoqadigan eng mazali taomlarni tanlang.</p>
+        </div>
+        <div>
+            <div style="font-size:4.5rem;margin-bottom:1.5rem">🛒</div>
+            <h3 style="font-size:1.4rem;font-weight:900;margin-bottom:1rem">Buyurtma bering</h3>
+            <p style="color:var(--muted)">Savatni to'ldiring va buyurtmani tasdiqlang. Tezda tayyorlashni boshlaymiz.</p>
+        </div>
+        <div>
+            <div style="font-size:4.5rem;margin-bottom:1.5rem">🚚</div>
+            <h3 style="font-size:1.4rem;font-weight:900;margin-bottom:1rem">Yetkazib beramiz</h3>
+            <p style="color:var(--muted)">Bizning kurerlar taomni issiq holda sizga 30 daqiqada yetkazishadi.</p>
+        </div>
+    </div>
+</section>
+
+<div id="toast" style="position:fixed;bottom:30px;right:30px;background:var(--bg2);border:1px solid var(--orange);border-radius:20px;padding:1rem 2rem;color:#fff;font-weight:700;z-index:9999;display:none;animation:bounceIn 0.5s">
+    ✅ Savatga qo'shildi!
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+function addToCart(foodId, btn) {
+    fetch(`/cart/add/${foodId}`, {method:'POST'})
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                let badge = document.querySelector('.cart-badge');
+                if (badge) { badge.textContent = data.count; }
+                else {
+                    let cartBtn = document.getElementById('cart-btn');
+                    let b = document.createElement('span');
+                    b.className = 'cart-badge'; b.textContent = data.count;
+                    cartBtn.appendChild(b);
+                }
+                btn.style.transform = 'scale(1.4) rotate(90deg)';
+                setTimeout(() => btn.style.transform = '', 400);
+                let t = document.getElementById('toast');
+                t.style.display = 'block';
+                setTimeout(() => t.style.display = 'none', 2500);
+            }
+        });
+}
+</script>
+{% endblock %}

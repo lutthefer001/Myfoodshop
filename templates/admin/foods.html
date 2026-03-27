@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-page">
+    <div class="admin-header">
+        <div>
+            <a href="{{ url_for('admin_dashboard') }}" style="color:var(--orange);text-decoration:none;font-size:0.9rem">← Dashboard</a>
+            <h1 class="admin-title" style="margin-top:0.5rem">🍽️ Taomlar <span>Boshqaruvi</span></h1>
+        </div>
+    </div>
+
+    <!-- ADD FORM -->
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:30px;padding:2.5rem;margin-bottom:3rem">
+        <h3 style="margin-bottom:2rem;font-size:1.4rem;font-weight:900">➕ Yangi Taom Qo'shish</h3>
+        <form action="{{ url_for('admin_add_food') }}" method="POST">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;margin-bottom:1.5rem">
+                <div><label class="input-label">Taom nomi *</label>
+                     <input type="text" name="name" class="input-field" placeholder="Classic Burger" required></div>
+                <div><label class="input-label">Narx (so'm) *</label>
+                     <input type="number" name="price" class="input-field" placeholder="35000" required step="500"></div>
+                <div><label class="input-label">Eski narx (chegirma)</label>
+                     <input type="number" name="old_price" class="input-field" placeholder="45000" step="500"></div>
+                <div><label class="input-label">Emoji</label>
+                     <input type="text" name="emoji" class="input-field" placeholder="🍔" maxlength="5" style="font-size:1.5rem"></div>
+                <div><label class="input-label">Kategoriya *</label>
+                     <select name="category_id" class="input-field">
+                     {% for cat in categories %}
+                     <option value="{{ cat.id }}">{{ cat.icon }} {{ cat.name }}</option>
+                     {% endfor %}
+                     </select></div>
+                <div><label class="input-label">Tayyorlash vaqti</label>
+                     <input type="text" name="prep_time" class="input-field" placeholder="20-30 min"></div>
+                <div><label class="input-label">Kaloriya (kcal)</label>
+                     <input type="number" name="calories" class="input-field" placeholder="650"></div>
+                <div><label class="input-label">Og'irligi (gramm)</label>
+                     <input type="number" name="weight" class="input-field" placeholder="300"></div>
+            </div>
+            <div style="margin-bottom:1.5rem">
+                <label class="input-label">Tavsif</label>
+                <input type="text" name="description" class="input-field" placeholder="Taom haqida qisqacha...">
+            </div>
+            <div style="display:flex;gap:2rem;flex-wrap:wrap;margin-bottom:2rem">
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700">
+                    <input type="checkbox" name="is_popular" style="width:18px;height:18px;accent-color:var(--orange)"> 🔥 Ommabop
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700">
+                    <input type="checkbox" name="is_new" style="width:18px;height:18px;accent-color:var(--green)"> ✨ Yangi
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700">
+                    <input type="checkbox" name="is_spicy" style="width:18px;height:18px;accent-color:var(--red)"> 🌶️ O'tkir
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700">
+                    <input type="checkbox" name="is_vegetarian" style="width:18px;height:18px;accent-color:#4CAF50"> 🥦 Vegetarian
+                </label>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Qo'shish</button>
+        </form>
+    </div>
+
+    <!-- FOODS TABLE -->
+    <div class="table-card">
+        <table>
+            <thead>
+                <tr><th>Taom</th><th>Kategoriya</th><th>Narxi</th><th>Reyting</th><th>Buyurtmalar</th><th>Status</th><th>Amallar</th></tr>
+            </thead>
+            <tbody>
+                {% for food in foods %}
+                <tr>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:14px">
+                            <span style="font-size:2.2rem">{{ food.image_emoji }}</span>
+                            <div>
+                                <div style="font-weight:800;font-size:0.95rem">{{ food.name }}</div>
+                                <div style="color:var(--muted);font-size:0.8rem">{{ food.prep_time }} · {{ food.calories or '?' }} kcal</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if food.category %}
+                        <span style="background:rgba(255,255,255,0.06);padding:4px 12px;border-radius:8px;font-size:0.85rem">
+                            {{ food.category.icon }} {{ food.category.name }}
+                        </span>
+                        {% else %}-{% endif %}
+                    </td>
+                    <td>
+                        <div style="font-weight:800;color:var(--orange)">{{ "{:,.0f}".format(food.price) }} so'm</div>
+                        {% if food.old_price %}<div style="text-decoration:line-through;color:var(--muted);font-size:0.8rem">{{ "{:,.0f}".format(food.old_price) }}</div>{% endif %}
+                    </td>
+                    <td>
+                        <span style="color: gold; font-size:0.95rem">⭐ {{ food.rating }}</span>
+                        <span style="color:var(--muted);font-size:0.8rem">({{ food.review_count }})</span>
+                    </td>
+                    <td style="text-align:center;font-weight:700">{{ food.order_count or 0 }}</td>
+                    <td>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap">
+                            {% if food.is_popular %}<span class="status-badge status-cooking" style="font-size:0.75rem">🔥</span>{% endif %}
+                            {% if food.is_new %}<span class="status-badge status-done" style="font-size:0.75rem">✨ Yangi</span>{% endif %}
+                            {% if food.is_spicy %}<span class="status-badge" style="background:rgba(255,45,45,0.15);color:#ff4d4d;font-size:0.75rem">🌶️</span>{% endif %}
+                            {% if food.is_vegetarian %}<span class="status-badge" style="background:rgba(76,175,80,0.15);color:#4CAF50;font-size:0.75rem">🥦</span>{% endif %}
+                            {% if not food.is_available %}<span class="status-badge status-cancelled" style="font-size:0.75rem">Mavjud emas</span>{% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <div style="display:flex;gap:8px">
+                            <a href="{{ url_for('admin_edit_food', fid=food.id) }}" class="btn btn-outline btn-sm" style="padding:5px 12px">✏️ Tahrir</a>
+                            <form action="{{ url_for('admin_delete_food', fid=food.id) }}" method="POST" onsubmit="return confirm('Rostdan ham o\'chirish?')">
+                                <button type="submit" class="btn btn-danger btn-sm" style="padding:5px 12px">🗑️</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

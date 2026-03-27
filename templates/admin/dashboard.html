@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-page">
+    <div class="admin-header">
+        <div>
+            <p style="color:var(--orange);font-size:0.85rem;font-weight:800;letter-spacing:2px;text-transform:uppercase">Admin Panel</p>
+            <h1 class="admin-title">Bosh <span>Dashboard</span></h1>
+        </div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap">
+            <a href="{{ url_for('admin_orders') }}" class="btn btn-outline btn-sm">📦 Buyurtmalar <span class="notif-badge">{{ stats.pending }}</span></a>
+            <a href="{{ url_for('admin_foods') }}"  class="btn btn-outline btn-sm">🍽️ Taomlar</a>
+            <a href="{{ url_for('admin_users') }}"  class="btn btn-primary btn-sm">👥 Foydalanuvchilar</a>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card orange">
+            <div class="stat-icon">📦</div>
+            <div class="stat-num" style="color:var(--orange)">{{ stats.orders }}</div>
+            <div class="stat-label">Jami Buyurtmalar</div>
+            <div class="stat-sub">Bugun: <b>{{ stats.today_orders }}</b></div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-icon">🍽️</div>
+            <div class="stat-num" style="color:var(--red)">{{ stats.foods }}</div>
+            <div class="stat-label">Jami Taomlar</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-icon">👥</div>
+            <div class="stat-num" style="color:var(--green)">{{ stats.users }}</div>
+            <div class="stat-label">Mijozlar</div>
+        </div>
+        <div class="stat-card purple">
+            <div class="stat-icon">💰</div>
+            <div class="stat-num" style="color:var(--purple);font-size:2.2rem">{{ "{:,.0f}".format(stats.revenue) }}</div>
+            <div class="stat-label">Jami Daromad (so'm)</div>
+        </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:2.5rem;margin-top:1rem">
+        <!-- Recent Orders -->
+        <div>
+            <h2 style="margin-bottom:1.8rem;font-size:1.6rem;font-weight:900">So'nggi <span style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Buyurtmalar</span></h2>
+            <div class="table-card">
+                <table>
+                    <thead>
+                        <tr><th>Kod</th><th>Mijoz</th><th>Summa</th><th>Holat</th><th>Vaqt</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td><a href="{{ url_for('order_detail', order_id=order.id) }}" style="color:var(--orange);font-weight:800;text-decoration:none">#{{ order.order_code }}</a></td>
+                            <td>
+                                <div style="display:flex;align-items:center;gap:10px">
+                                    <div style="width:36px;height:36px;background:var(--gradient);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:0.9rem">{{ order.customer.full_name[0] }}</div>
+                                    <span style="font-size:0.95rem">{{ order.customer.full_name }}</span>
+                                </div>
+                            </td>
+                            <td style="font-weight:800;color:var(--green)">{{ "{:,.0f}".format(order.final_price) }} so'm</td>
+                            <td><span class="status-badge {{ order.status_class() }}">{{ order.status_icon() }} {{ order.status }}</span></td>
+                            <td style="color:var(--muted);font-size:0.85rem">{{ order.created_at.strftime('%d.%m %H:%M') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" style="text-align:center;padding:3rem;color:var(--muted)">Hali buyurtma yo'q</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Top Foods -->
+        <div>
+            <h2 style="margin-bottom:1.8rem;font-size:1.6rem;font-weight:900">Top <span style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Taomlar</span></h2>
+            <div style="display:flex;flex-direction:column;gap:1rem">
+                {% for food in top_foods %}
+                <div style="background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:1.5rem;display:flex;justify-content:space-between;align-items:center;gap:1rem">
+                    <div style="display:flex;align-items:center;gap:12px">
+                        <span style="font-size:2.2rem">{{ food.image_emoji }}</span>
+                        <div>
+                            <div style="font-weight:800;font-size:0.95rem">{{ food.name }}</div>
+                            <div style="color:var(--muted);font-size:0.8rem">{{ food.order_count or 0 }} buyurtma</div>
+                        </div>
+                    </div>
+                    <div style="color:var(--orange);font-weight:900;white-space:nowrap">{{ "{:,.0f}".format(food.price) }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
